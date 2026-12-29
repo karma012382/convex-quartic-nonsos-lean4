@@ -1,0 +1,1038 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,array,booktabs,xcolor,microtype}
+\usepackage[left=27mm,right=27mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Explicit convex quartic forms in 136, 125, 112, 81, and 79 variables that are not sums of squares, with Lean 4 proofs for 136 and 112 variables},pdfauthor={Kangsu Kim},pdfsubject={Convex forms, sums of squares and formal verification}}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\definecolor{ink}{HTML}{163752}
+\definecolor{accent}{HTML}{006D69}
+\DeclareUnicodeCharacter{039B}{\ensuremath{\Lambda}}
+\DeclareUnicodeCharacter{2243}{\ensuremath{\simeq}}
+\DeclareUnicodeCharacter{2097}{\ensuremath{{}_l}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb R}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb N}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2211}{\ensuremath{\Sigma}}
+\DeclareUnicodeCharacter{2016}{\ensuremath{\Vert}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{03B9}{\ensuremath{\iota}}
+\DeclareUnicodeCharacter{03BA}{\ensuremath{\kappa}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\varphi}}
+\newcommand{\head}[2]{\setcounter{section}{#1}\setcounter{equation}{0}\par\bigskip{\color{ink}\sffamily\Large\bfseries #1 \quad #2\par}\nopagebreak\smallskip}
+\newcommand{\sub}[1]{\par\medskip\leavevmode{\color{accent}\sffamily\bfseries #1}\par\nopagebreak}
+\newcommand{\term}[1]{\texttt{\small #1}}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Sm}{\mathcal S_m}
+\newcommand{\Se}{\mathcal S_8}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pair}[2]{[\,#1,\,#2\,]}
+\newcommand{\hrk}{\HH^{r\times k}}
+\newcommand{\qed}{\hfill\(\square\)}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\small\sffamily\color{accent}CONVEX FORMS AND SUMS OF SQUARES\hfill v1.0.0}
+\def\@oddfoot{\small\sffamily\color{ink}Kangsu Kim\hfill Convex quartic forms in 136, 125, 112, 81, and 79 variables\qquad\textbf{\thepage}}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\begin{document}
+\linespread{1.06}\selectfont
+{\color{ink}\LARGE\sffamily\bfseries
+Explicit convex quartic forms in 136, 125, 112,\\[3pt]
+81, and 79 variables that are not sums of squares,\\[3pt]
+with Lean 4 proofs for 136 and 112 variables\par}
+\medskip
+{\large\textbf{Kangsu Kim}}\quad KΛRMA Research\\
+{\small ORCID 0009-0003-3133-8151\qquad \texttt{KARMA082@proton.me}}\par\smallskip
+{\color{accent}\hrule height 1.2pt}
+\sub{Abstract}
+We give explicit real quartic forms in 136, 125, 112, 81, and 79 variables that are convex
+and are not sums of squares (SOS) of polynomials.
+The smallest has 71.0\% fewer variables than Saunderson's published example in 272 variables,
+which Mao and Wang cite as the smallest known explicit example. Let \(n_4\) be the smallest number
+of variables in which such a form exists. Since every convex quartic form in at most five variables
+is a sum of squares, this gives \(6\le n_4\le79\). The range \(6\le n\le78\) remains open.
+The form in 136 variables is
+\[
+   f(X)=3\Big(\sum_{i,j}|X_{ij}|^2\Big)^{2}-2\re\tr\big((X^*X)^2\big)
+\]
+on the skew-Hermitian quaternionic \(8\times8\) matrices. We determine all sizes for which this
+formula gives a sum of squares. The forms in 125 and 112 variables are an invariant quartic form
+\(F\) on real \(5\times5\times5\) tensors and its restriction to 112 coordinates. The forms in 81
+and 79 variables are invariant quartic forms on real \(3\times3\times3\times3\) tensors, restricted
+to 79 coordinates in the second case.
+Lean 4 with Mathlib verifies in full the theorems in 136 and 112 variables and, for tensors
+of every size, the convexity of the third-order form \(F\) that gives the examples in 125
+and 112 variables. The archive contains no Lean proof of the other statements. A written
+proof shows that \(F\) is not a sum of squares in 125 variables. In 81 and 79 variables,
+convexity and the failure to be a sum of squares rest on written arguments and exact integer
+certificates, which a program with integer arithmetic checks.
+
+\head{1}{Introduction}
+A form is a homogeneous polynomial with real coefficients. A convex form of
+degree at least two is nonnegative. Parrilo asked in 2007 whether every convex
+form is a sum of squares. Blekherman [2] proved that in each even degree
+\(2d\ge4\) there are convex forms in sufficiently many variables that are not
+sums of squares. His proof compares volumes and does not produce a form.
+Saunderson [6] constructed an explicit convex quartic form in \(272=16\cdot17\) variables
+that is not a sum of squares, using the Cauchy--Schwarz inequality over the
+octonions. Mao and Wang [5, Remark~6.2] record it in December 2026 as the smallest known
+explicit example. In small dimension El Khadir [3] proved that every convex quartic form
+in at most four variables is a sum of squares, and [4] proves this for five
+variables. Saunderson [6, Section~5], following Ahmadi and Parrilo [1], asks for
+the smallest number \(n_4\) of variables in which a convex quartic form can fail
+to be a sum of squares.
+
+\textbf{Theorem 1.} \emph{Let \(\Se\) be the real vector space of
+skew-Hermitian \(8\times8\) matrices over the quaternions. It has dimension 136.
+In every system of real linear coordinates on \(\Se\) the function
+\(f(X)=3(\sum|X_{ij}|^2)^2-2\re\tr((X^*X)^2)\) is a convex quartic form in 136
+variables, and it is not a sum of squares of real polynomials.}
+
+Lean checks this theorem in full (Section~8).
+
+\textbf{Theorem 2.} \emph{For all \(m,r,k\ge1\) the formula for \(f\) defines a
+convex form on the skew-Hermitian matrices in \(\HH^{m\times m}\) and on
+\(\hrk\).}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[(a)] \emph{On the skew-Hermitian \(m\times m\) matrices, \(f\) is a sum of
+squares if and only if \(m\le7\).}
+\item[(b)] \emph{On \(\hrk\), \(f\) is a sum of squares if and only if
+\((r-3)(k-3)\le7\).}
+\end{enumerate}
+
+In (b) the first size at which \(f\) is not a sum of squares, ordered by the number of real variables, is
+\(5\times7\) with 140 variables. This is why Theorem~1 uses the skew-Hermitian family.
+Theorem~2 is proved in Sections~3 to 5.
+
+For a real tensor \(X\) let \(X_{(1)},X_{(2)},X_{(3)}\) be its three matrix unfoldings and put
+\begin{equation}
+\begin{gathered}
+  F(X)=9\|X\|^4-4\big(P_1+P_2+P_3-2T\big),\\
+  P_i=\|X_{(i)}X_{(i)}^{\mathsf T}\|^2,\qquad
+  T=\sum X_{abc}X_{aef}X_{dbf}X_{dec},
+\end{gathered}
+\end{equation}
+where \(\|\cdot\|\) is the Euclidean norm.
+
+\textbf{Theorem 3.} \emph{The form \(F\) is convex on real tensors of every size. It is not a sum
+of squares on the 125-dimensional space of \(5\times5\times5\) tensors. With indices
+\(0,\dots,4\), it is also not a sum of squares on the 112-dimensional subspace \(\mathcal K\) of
+tensors with \(X_{abc}=0\) unless \(a\ge1\), or \(a=0\), \(b\le2\) and \(c\le3\).}
+
+The coordinates of \(\mathcal K\) form a \(4\times5\times5\) block and a \(1\times3\times4\) block.
+Theorem~3 is proved in Section~6. Lean checks the convexity of \(F\) in every size and the
+whole statement about \(\mathcal K\) (Section~8).
+
+A real \(3\times3\times3\times3\) tensor \(X\) has 14 quartic contractions \(q=\|X\|^4\),
+\(P_i\) (four), \(P_{ij}\) (three) and \(T_{ij}\) (six), which are defined in Section~7. Put
+\begin{equation}
+\begin{aligned}
+  f_{81}&=45\,q+28\sum P_i-52\sum P_{ij}+4\sum T_{ij},\\
+  f_{79}&=1519\,q+988\sum P_i-1821\sum P_{ij}+138\sum T_{ij}.
+\end{aligned}
+\end{equation}
+
+\textbf{Theorem 4.} \emph{The forms \(f_{81}\) and \(f_{79}\) are convex on the 81-dimensional space
+of real \(3\times3\times3\times3\) tensors. The form \(f_{81}\) is not a sum of squares in these 81
+variables. The restriction of \(f_{79}\) to the 79-dimensional subspace \(X_{0000}=X_{0011}=0\) is
+not a sum of squares.}
+
+Theorem~4 is proved in Section~7. If \(p\) is a convex quartic form that is not a sum of squares
+and \(y_1,\dots,y_s\) are new variables, then \(p+\sum y_j^4\) is again convex, and setting \(y=0\)
+shows that it is not a sum of squares. Hence such forms exist in every number of variables
+\(n\ge79\). Together with [4] we get
+\[
+                           6\le n_4\le79 .
+\]
+The range \(6\le n\le78\) remains open. For the bound \(n_4\le112\) the archive contains a complete
+Lean proof.
+
+Table~1 lists how each statement is verified. The program \term{verify.py} checks the integer
+certificates and the identities behind them without floating-point operations.
+
+\begin{minipage}{\linewidth}
+\sub{Table 1. How each statement is verified}
+\begin{center}
+\small\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+\textbf{Variables}&\textbf{Convex}&\textbf{Not a sum of squares}\\
+\midrule
+136&Lean 4 with Mathlib&Lean 4 with Mathlib, for arbitrary real polynomials\\
+125&Lean 4 with Mathlib, for every size&written proof\\
+112&Lean 4 with Mathlib&Lean 4 with Mathlib, for arbitrary real polynomials, and a separate integer certificate of order 6,328\\
+81&written argument and integer certificate with 283 blocks&written argument and integer certificate of order 3,321\\
+79&written argument and integer certificate with 283 blocks&written argument and integer certificate of order 3,160\\
+6 to 78&open&open\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\sub{Relation to the octonionic example}
+For a matrix with two rows \(x,y\in\HH^k\) a direct expansion gives
+\[
+  f(X)=4\Big(\|x\|^2\|y\|^2-|(x,y)|^2+\tfrac14(\|x\|^2+\|y\|^2)^2\Big),
+  \qquad (x,y)=\sum_a x_a\overline{y_a}.
+\]
+This is four times the quaternionic analogue of Saunderson's form. He observed that
+two rows over \(\HH\) never give an example and replaced \(\HH\) by the
+octonions. Theorem~2(b) with \(r=2\) agrees with this. Here we stay with the
+associative algebra \(\HH\) and increase the number of rows.
+
+\head{2}{Notation and the form}
+For quaternionic matrices let \(A^*\) be the conjugate transpose. Put
+\[
+\begin{aligned}
+  t(A)&=\re\tr A,&\qquad R(A)&=\ip AA=\sum|A_{ij}|^2,\\
+  \ip AB&=t(A^*B),&\qquad g(A)&=R(A^*A)=t\big((A^*A)^2\big).
+\end{aligned}
+\]
+Although quaternions do not commute, \(t(AB)=t(BA)\) whenever both products are
+square. In particular \(R(A)=R(A^*)\) and \(g(A)=R(AA^*)\). Since
+\(|ab|=|a||b|\) in \(\HH\), the Cauchy--Schwarz inequality gives
+\begin{equation}
+   R(AB)\le R(A)R(B),\qquad\text{hence}\qquad 0\le g(A)\le R(A)^2 .
+\end{equation}
+The form is \(f=3R^2-2g\). By (2.1) it satisfies \(f\ge R^2\).
+If \(\sigma_1,\sigma_2,\dots\) are the singular values of \(X\) and
+\(\varepsilon_i\) are independent uniform signs, then
+\(f(X)=3(\sum\sigma_i^2)^2-2\sum\sigma_i^4\) is the fourth moment of
+\(\sum\varepsilon_i\sigma_i\). The proofs below do not use singular values.
+
+Let \(\Sm=\{X\in\HH^{m\times m}:X^*=-X\}\). A matrix in \(\Sm\) has \(m\) purely
+imaginary diagonal entries and \(m(m-1)/2\) free quaternions above the diagonal, so
+\[
+     \dim_\RR\Sm=3m+2m(m-1)=m(2m+1),\qquad \dim_\RR\Se=136 .
+\]
+In these coordinates \(f\) has integer coefficients. For \(m=8\) it has 31{,}492
+monomials. On \(\Sm\) we have \(R(X)=-t(X^2)\) and \(g(X)=t(X^4)\).
+
+\head{3}{Convexity in every size}
+\textbf{Proposition 5.} \emph{For all \(r,k\) the form \(f\) is convex on \(\hrk\),
+and therefore on every real linear subspace.}
+
+\emph{Proof.} Fix \(X,V\in\hrk\). We show that the coefficient of \(s^2\) in
+\(f(X+sV)\) is nonnegative. From
+\((X+sV)^*(X+sV)=X^*X+s(X^*V+V^*X)+s^2V^*V\) this coefficient is
+\begin{equation}
+ \begin{aligned}
+  c(X,V)&=6R(X)R(V)+12\ip XV^2-2G,\\
+  G&=2\ip{X^*X}{V^*V}+R(X^*V+V^*X).
+ \end{aligned}
+\end{equation}
+It is homogeneous of degree two in each argument and vanishes if one of them is
+zero. We may therefore assume \(R(X)=R(V)=1\). Put \(\rho=\ip XV\) and
+\(\gamma=g(X)+g(V)\). Apply \(g\le R^2\) to \(X+V\) and \(X-V\) and add. The odd
+terms cancel, and
+\[
+     2\gamma+2G\le(2+2\rho)^2+(2-2\rho)^2=8+8\rho^2,
+     \qquad\text{so}\qquad G\le4+4\rho^2-\gamma .
+\]
+On the other hand \(R(X^*V+V^*X)\le4R(X^*V)=4\ip{XX^*}{VV^*}\). The
+Cauchy--Schwarz inequality for \(\ip\cdot\cdot\) yields
+\[
+     G\le2\ip{X^*X}{V^*V}+4\ip{XX^*}{VV^*}\le\gamma+2\gamma=3\gamma .
+\]
+Three times the first bound plus the second gives \(4G\le12+12\rho^2\). Hence
+\(c(X,V)\ge6+12\rho^2-(6+6\rho^2)=6\rho^2\ge0\). \qed
+
+The formal proof avoids derivatives. For \(a+b=1\) and \(D=X-Y\) it uses the identity
+\begin{equation}
+  af(X)+bf(Y)-f(aX+bY)
+   =ab\Big[c\big(Y+\tfrac{1+a}3D,\,D\big)+\tfrac{1-a+a^2}3\,f(D)\Big],
+\end{equation}
+whose right side is nonnegative for \(a,b\ge0\). This is Jensen's inequality.
+
+\head{4}{A functional that separates \(f\) from squares}
+In this section \(m\) is arbitrary. Let \(u_i\) run through the \(4m^2\) real unit
+matrices of \(\HH^{m\times m}\), which have a single nonzero entry
+\(1,\mathbf i,\mathbf j\) or \(\mathbf k\). Put
+\[
+     E_i=\tfrac12(u_i-u_i^*)\in\Sm,\qquad H_i=\tfrac12(u_i+u_i^*).
+\]
+\textbf{Lemma 6.} \emph{We have \(\sum t(E_iX)E_i=-X\) for \(X\in\Sm\) and
+\(\sum t(H_iX)H_i=X\) for \(X=X^*\). For every \(X\in\HH^{m\times m}\)}
+\begin{equation}
+  \sum_iE_iXE_i=-X^*-2t(X)I,\qquad \sum_iH_iXH_i=-X^*+2t(X)I .
+\end{equation}
+\emph{Proof.} The \(u_i\) form an orthonormal basis, and \(E_i,H_i\) are the
+orthogonal projections of \(u_i\) to the skew-Hermitian and Hermitian parts. This
+gives the first two formulas. If \(e\) runs through \(1,\mathbf i,\mathbf j,\mathbf k\),
+then \(\sum exe=-2\bar x\) and \(\sum ex\bar e=4\re x\) for \(x\in\HH\). Therefore
+\(\sum u_iXu_i=\sum u_i^*Xu_i^*=-2X^*\) and
+\(\sum u_iXu_i^*=\sum u_i^*Xu_i=4t(X)I\). Expanding the products gives (4.1). \qed
+
+For a function \(p\) on \(\Sm\) let
+\[
+  M_p(X,Y)=\tfrac1{12}\big(p(X+Y)+p(X-Y)-2p(X)-2p(Y)\big),
+\]
+and for a Hermitian matrix \(Z\) let
+\(D_Z(q)=\tfrac18\sum_i\big(q(E_i-F_i)-q(E_i+F_i)\big)\) with \(F_i=ZE_i+E_iZ\).
+Define
+\begin{equation}
+   L(p)=V_I(p)+2\sum_jV_{H_j}(p),\qquad
+   V_Z(p)=D_Z\big(X\mapsto D_Z(Y\mapsto M_p(X,Y))\big).
+\end{equation}
+Thus \(L\) is a finite linear combination of point evaluations. Let \(h=R^2+2g\).
+
+\textbf{Lemma 7.} \emph{For \(A,B\in\Sm\) put \(\ell_A(X)=t(XA)\). Then
+\(L(\ell_A^4)=h(A)\) and \(L(\ell_A^2\ell_B^2)=M_h(A,B)\).}
+
+\emph{Proof.} If \(q\) is a quadratic form with symmetric bilinear form \(b_q\), then
+\(D_Z(q)=-\frac12\sum b_q(E_i,F_i)\). For \(q=\ell_A^2\) Lemma~6 gives
+\(D_Z(\ell_A^2)=-\frac12\sum t(E_iA)\,t(E_i(AZ+ZA))=t(A^2Z)\). The polarization of
+\(\ell_A^4\) is \(\ell_A(X)^2\ell_A(Y)^2\), so \(V_Z(\ell_A^4)=t(A^2Z)^2\). Since
+\(A^2\) is Hermitian, Lemma~6 also gives
+\(L(\ell_A^4)=t(A^2)^2+2t(A^4)=h(A)\). The second formula follows because
+\(12\,\ell_A^2\ell_B^2=\ell_{A+B}^4+\ell_{A-B}^4-2\ell_A^4-2\ell_B^4\). \qed
+
+\textbf{Proposition 8.} \emph{\(L(q^2)\ge0\) for every quadratic form \(q\) on
+\(\Sm\).}
+
+\emph{Proof.} Expanding \(h\) gives
+\(3M_h(A,B)=R(A)R(B)+2\big(\ip AB^2+t(ABAB)\big)+4t(A^2B^2)\). For the middle term
+let \(P_i(A)=t(E_iA)A+AE_iA\in\Sm\). In \(\sum_i\ip{P_i(A)}{P_i(B)}\) the first
+summands contribute \(\ip AB^2\), the two mixed products together \(2t(ABAB)\), and the
+second summands \(t(ABAB)+2\ip AB^2\), all by Lemma~6. Hence
+\begin{equation}
+     \sum_i\ip{P_i(A)}{P_i(B)}=3\big(\ip AB^2+t(ABAB)\big).
+\end{equation}
+Every quadratic form can be written as \(q=\sum_ja_j\ell_{A_j}^2\) with real \(a_j\).
+Lemma~7 now gives
+\[
+  L(q^2)=\tfrac13\Big(\sum_ja_jR(A_j)\Big)^2
+    +\tfrac29\sum_iR\Big(\sum_ja_jP_i(A_j)\Big)
+    +\tfrac43R\Big(\sum_ja_jA_j^2\Big)\ge0 .\qquad\square
+\]
+
+\textbf{Proposition 9.} \emph{\(L(f)=-\frac13\,m(2m+1)(2m^2-15m-2)\). For \(m=8\)
+the value is \(-272\).}
+
+\emph{Proof.} Lemma~6 and the bilinear formula for \(D_Z\) give, for \(X\in\Sm\)
+and any matrix \(A\),
+\[
+\begin{aligned}
+  D_Z\big(Y\mapsto t(AY^2)\big)&=(m+1)t(AZ)+t(A)t(Z),\\
+  D_Z\big(Y\mapsto t(XY)^2\big)&=t(X^2Z),\qquad
+  D_Z\big(Y\mapsto t(XYXY)\big)=-t(X^2Z).
+\end{aligned}
+\]
+Moreover \(3M_f(X,Y)=3t(X^2)t(Y^2)+6t(XY)^2-4t(X^2Y^2)-2t(XYXY)\). Applying
+\(D_Z\) in \(Y\) turns this into \((6m-1)t(Z)t(X^2)-4(m-1)t(X^2Z)\). Applying
+\(D_Z\) in \(X\) gives
+\[
+     V_Z(f)=(4m^2+1)\,t(Z)^2-\tfrac43(m^2-1)\,t(Z^2).
+\]
+Here \(t(I)=t(I^2)=m\), and Lemma~6 yields \(\sum t(H_j)^2=m\) and
+\(\sum t(H_j^2)=m(2m-1)\). Insert these values in (4.2) and collect terms. \qed
+
+\sub{Conclusion for arbitrary polynomials}
+Suppose \(f=\sum_ip_i^2\) with real polynomials \(p_i\) on \(\Sm\). Restrict to the line
+\(s\mapsto sX\). The coefficient of \(s^0\) shows that every \(p_i\) has zero
+constant term. The coefficient of \(s^2\) then shows that every linear part is zero.
+The coefficient of \(s^4\) gives \(f=\sum q_i^2\), where \(q_i\) is the quadratic part
+of \(p_i\). Proposition~8 implies \(L(f)\ge0\). By Proposition~9 this is false
+whenever \(2m^2-15m-2>0\), that is, for \(m\ge8\). Together with Proposition~5 this
+proves Theorem~1 and one direction of Theorem~2(a).
+
+In orthonormal coordinates let \(\pair pq=p(\partial)q\) be the differential
+pairing of quartic forms. Lemma~7 says \(L=\frac1{24}\pair h\cdot\). For \(m=8\),
+\[
+ \pair h{R^2}=221952,\qquad \pair hg=336192,\qquad \pair hf=-6528=24\cdot(-272).
+\]
+
+\head{5}{The sizes at which squares suffice}
+\sub{Skew-Hermitian matrices}
+For \(X\in\Sm\) let
+\(N=\frac3{2(m+1)}\big(XX^*-\frac{R(X)}{2m+1}I\big)\) and
+\[
+     W_i(X)=2\ip{E_i}XX-XE_i^*X-NE_i-E_iN .
+\]
+The components of \(W_i\) are quadratic forms in \(X\), so \(\sum_iR(W_i)\) is a sum
+of squares. Lemma~6 gives
+\[
+\begin{aligned}
+  \sum_iR\big(2\ip{E_i}XX-XE_i^*X\big)&=6R^2-3g,\\
+  \sum_i\ip{2\ip{E_i}XX-XE_i^*X}{NE_i+E_iN}&=6\,t(XX^*N),\\
+  \sum_iR(NE_i+E_iN)&=4(m+1)\,t(N^2)+4\,t(N)^2 .
+\end{aligned}
+\]
+Substituting \(N\) and collecting terms we obtain
+\begin{equation}
+  (2m+1)(m+4)\,f=\tfrac23(m+1)(2m+1)\sum_iR(W_i)-(2m^2-15m-2)\,R^2 .
+\end{equation}
+For \(m\le7\) the number \(2m^2-15m-2\) is negative, and (5.1) writes \(f\) as a sum
+of squares. This completes the proof of Theorem~2(a). The last case \(m=7\) has 105 variables. With
+\(K=\frac19\sum R(W_i)\) it reads \(55f=240K+3R^2\).
+
+\sub{Rectangular matrices}
+Put \(n=rk\), and let \(u_i\) be the \(4n\) real unit matrices of \(\hrk\). For matrices
+\(Y\) of the appropriate sizes, the computation in Lemma~6 gives
+\begin{equation}
+  \sum_iu_iYu_i=-2Y^*,\qquad \sum_iu_iYu_i^*=4t(Y)I_r,\qquad
+  \sum_iu_i^*Yu_i=4t(Y)I_k .
+\end{equation}
+\emph{Sums of squares.} Let \(U=\frac1k\big(XX^*-\frac{R}{2r}I_r\big)\),
+\(V=\frac1r\big(X^*X-\frac{R}{2k}I_k\big)\) and
+\(W_i(X)=2\ip{u_i}XX-Xu_i^*X-Uu_i-u_iV\). By (5.2),
+\[
+\begin{aligned}
+  \sum_iR\big(2\ip{u_i}XX-Xu_i^*X\big)&=8R^2-4g,\\
+  \sum_i\ip{2\ip{u_i}XX-Xu_i^*X}{Uu_i+u_iV}&=4\,t(XX^*U)+4\,t(X^*XV),\\
+  \sum_iR(Uu_i+u_iV)&=4k\,t(U^2)+4r\,t(V^2)+8\,t(U)t(V).
+\end{aligned}
+\]
+Inserting \(U\) and \(V\) yields
+\(\sum_iR(W_i)=\frac4n\big((2n+1)R^2-(n+r+k)g\big)\), and therefore
+\begin{equation}
+  (n+r+k)\,f=\frac n2\sum_iR(W_i)-\big((r-3)(k-3)-7\big)R^2 .
+\end{equation}
+Thus \(f\) is a sum of squares if \((r-3)(k-3)\le7\).
+
+\emph{Obstruction.} Now consider the functional \(p\mapsto\pair{R^2+g}p\). As in
+Lemma~7, its value at \(\ip\cdot A^2\ip\cdot B^2\) is 24 times the polarization of
+\(R^2+g\), which is one third of
+\[
+  R(A)R(B)+\ip{A^*A}{B^*B}+\ip{AA^*}{BB^*}
+     +\big(2\ip AB^2+t(A^*BA^*B)\big).
+\]
+The first three terms are inner products of a function of \(A\) with the same function
+of \(B\). This is also true of the last term, since \(P_i(A)=2\ip{u_i}AA+Au_i^*A\) satisfies
+\begin{equation}
+   \sum_i\ip{P_i(A)}{P_i(B)}=4\big(2\ip AB^2+t(A^*BA^*B)\big)
+\end{equation}
+by (5.2). As in Proposition~8, the functional is nonnegative on squares of quadratic
+forms. Its values follow from
+\begin{equation}
+ \begin{gathered}
+   \pair{R^2}{R^2}=64n(2n+1),\qquad \pair{R^2}g=64n(2r+2k-1),\\
+   \pair gg=64n(4n-2r-2k+3).
+ \end{gathered}
+\end{equation}
+The first two use \(R(\partial)=\Delta\) with \(\Delta(R^2)=8(2n+1)R\),
+\(\Delta g=8(2r+2k-1)R\) and \(\Delta R=8n\). For the third let \(H_j\) be the
+Hermitian matrices of Section~4 in size \(k\), so that \(g(X)=\sum_jt(H_jX^*X)^2\).
+After diagonalizing \(H\) one finds
+\(\pair g{t(HX^*X)^2}=8\big(16r^2t(H^2)+16r\,t(H)^2-8r\,t(H^2)\big)\), and
+\(\sum t(H_j^2)=k(2k-1)\), \(\sum t(H_j)^2=k\). From (5.5) we get
+\begin{equation}
+     \pair{R^2+g}f=-128\,n\,\big((r-3)(k-3)-7\big).
+\end{equation}
+If \((r-3)(k-3)>7\), this is negative and \(f\) is not a sum of squares. This proves
+Theorem~2(b). With \(r\le k\), the condition \((r-3)(k-3)>7\) requires \(r\ge4\). It
+holds for \(k\ge11\) if \(r=4\), for \(k\ge7\) if \(r=5\), and implies \(n\ge36\) if
+\(r\ge6\). Thus \(n\ge35\), with equality for \(5\times7\). \qed
+
+\sub{Two spaces, two dual quartics}
+The coefficient of \(g\) in the dual quartic depends on the space.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Space}&\textbf{Dual quartic} \(h\)&\(\pair hf\)&\textbf{First negative value}\\
+\midrule
+\(\Sm\)&\(R^2+2g\)&\(-8m(2m+1)(2m^2-15m-2)\)&\(m=8\), 136 variables\\[2pt]
+\(\hrk\)&\(R^2+g\)&\(-128rk\big((r-3)(k-3)-7\big)\)&\(5\times7\), 140 variables\\
+\bottomrule
+\end{tabular}
+\end{center}
+The reason is the kernel \(2\ip AB^2+c\,t(A^*BA^*B)\). Identity (5.4) makes it
+positive semidefinite on \(\hrk\) for \(c=1\). On skew-Hermitian matrices (4.3) allows
+\(c=2\). The two quartics cannot be exchanged. On \(\HH^{2\times2}\) the identity preceding (5.3)
+gives \(9R^2-8g=\sum_iR(W_i)\), a sum of squares, whereas (5.5) gives
+\(\pair{R^2+2g}{9R^2-8g}=-6400\). So \(R^2+2g\) is not nonnegative on squares there.
+In the other direction \(\pair{R^2+g}f=186048>0\) on \(\Se\), so \(R^2+g\) does not
+detect that \(f\) fails to be a sum of squares.
+
+\head{6}{Third-order tensors}
+Let \(X\) be a real tensor of size \(a\times b\times c\). We use the notation of (1.1) and put
+\(q=\|X\|^4\) and \(Q=P_1+P_2+P_3-2T\), so that \(F=9q-4Q\).
+
+\sub{A positive second variation}
+For a quartic form \(G\) let \(H_G(X,Y)\) be half the coefficient of \(s^2\) in
+\(G(X+sY)\). Write \(W_i=X_{(i)}Y_{(i)}^{\mathsf T}\) and \(U_i=X_{(i)}^{\mathsf T}Y_{(i)}\).
+The rows and columns of \(U_i\) are indexed by pairs from the other two axes \(j,k\).
+Let \(\Gamma_j\) and \(\Gamma_k\) exchange the row and column indices of axis \(j\) and axis \(k\),
+respectively. They are
+commuting orthogonal involutions and \(\Gamma_j\Gamma_k\) is transposition. Hence
+\(D_i=\frac14(1-\Gamma_j)(1-\Gamma_k)\) is an orthogonal projection. Expanding the squares gives
+\(H_{P_i}=\|U_i\|^2+\|W_i\|^2+\tr(W_i^2)\). Placing two factors \(X\) and two factors \(Y\) in
+\(T\) gives \(2H_T=\sum_i(\ip{U_i}{\Gamma_jU_i}+\ip{U_i}{\Gamma_kU_i})\). Since
+\(\ip{U_i}{U_i^{\mathsf T}}=\tr(W_i^2)\), it follows that
+\begin{equation}
+   H_Q(X,Y)=\sum_{i=1}^3\big(\|W_i\|^2+4\|D_iU_i\|^2\big)\ge0 .
+\end{equation}
+
+\sub{The inequality \(2Q\le3q\)}
+Rotate the first axis so that the slices are \(\sqrt{\lambda_i}A_i\) with orthonormal matrices
+\(A_i\) and \(\lambda_1\ge\lambda_2\ge\cdots\ge0\). Then
+\[
+  Q=\sum_i\lambda_i^2+\sum_{i\ne j}\lambda_i\lambda_jB(A_i,A_j),\qquad
+  B(A,C)=\tfrac12\big(\|A^{\mathsf T}C-C^{\mathsf T}A\|^2+\|AC^{\mathsf T}-CA^{\mathsf T}\|^2\big).
+\]
+Pad \(A\) to a square matrix and let \(\sigma_i\) be its singular values, with
+\(\sum\sigma_i^2=1\). After diagonalizing \(A\), the quadratic form \(B(A,\cdot)\) vanishes on
+the diagonal and has eigenvalues \((\sigma_i\pm\sigma_j)^2\) on the pairs \((C_{ij},C_{ji})\).
+The eigenvalues with the minus sign are at most one. Let \(E\) be the set of pairs with
+\((\sigma_i+\sigma_j)^2>1\) and \(J\) its incidence matrix. Two different edges share at most one
+vertex, so the row sums of \(JJ^{\mathsf T}\) are at most \(|E|+1\), and
+\[
+   \sum_{i<j}\big((\sigma_i+\sigma_j)^2-1\big)_+=\|J\sigma\|^2-|E|\le1 .
+\]
+Thus the positive part of \(B(A,\cdot)-1\) has trace at most one, and
+\(\beta_{ij}=(B(A_i,A_j)-1)_+\) satisfies \(\sum_j\beta_{ij}\le1\) for every \(i\). With
+\(a=\lambda_1,\ b=\lambda_2,\ t=\sum_{j\ge3}\lambda_j\) and \(\|X\|^2=a+b+t\) we obtain
+\(Q\le\|X\|^4+ab+a(b+t)\), and therefore
+\begin{equation}
+                3q-2Q\ge(a-b-t)^2+2at\ge0 .
+\end{equation}
+
+\sub{Convexity}
+Every quartic form satisfies \(16H_G(X,Y)=3\big(G(U)+G(V)\big)-2H_G(U,V)\) with \(U=X+Y\) and
+\(V=X-Y\). For unit tensors \(X,Y\) and \(z=\ip XY\) we have \(H_q=1+2z^2\) and
+\(q(U)+q(V)=8+8z^2\). This gives
+\[
+   16H_F(X,Y)=6\big((3q-2Q)(U)+(3q-2Q)(V)\big)+8H_Q(U,V)+144z^2\ge0
+\]
+by (6.1) and (6.2). By homogeneity \(H_F\ge0\) everywhere, so \(F\) is convex.
+
+\sub{A sum-of-squares identity}
+Inequality (6.2) also follows from an identity that holds in every size and does not use singular
+values. The Lean proof is based on it. Put \(s=\|X\|^2\) and define tensors of the size of \(X\) by
+\[
+  G_i=X_{(i)}X_{(i)}^{\mathsf T}X_{(i)},\qquad H_{abc}=\sum X_{aef}X_{dbf}X_{dec},\qquad
+  E=2(G_1+G_2+G_3)-3sX,
+\]
+where \(G_i\) is folded back to a tensor. For an axis \(i\) and \(p,r\in\{0,1,2\}\) let \(b^{pr}\) be
+the following tensor with five indices. Take three copies of \(X\) with the numbers \(0,1,2\). Their
+three indices on axis \(i\) remain free. On the smaller of the other two axes the index of copy
+\(p\) remains free and those of the other two copies are contracted. On the larger one the index of
+copy \(r\) remains free and the other two are contracted. Put
+\[
+\begin{aligned}
+  \mathcal A_i&=b^{02}-b^{12}+b^{20}-b^{21}-2(b^{00}-b^{11}),\\
+  \mathcal B_i&=b^{01}-b^{10},\qquad \mathcal C_i=b^{02}-b^{12}-b^{20}+b^{21}.
+\end{aligned}
+\]
+Then
+\begin{equation}
+\begin{aligned}
+  12\,s\,(3s^2-2Q)={}&\sum_{i=1}^3\big(3\|\mathcal A_i\|^2+4\|\mathcal B_i\|^2+\|\mathcal C_i\|^2\big)\\
+   &+4\|E-2H\|^2+8\|H\|^2+4\sum_{i<j}\|G_i-G_j\|^2 .
+\end{aligned}
+\end{equation}
+Both sides are integer combinations of 16 contraction diagrams of six copies of \(X\), and their
+coefficients agree. Equality \(2Q=3q\) holds for the multiplication tensor of the complex numbers.
+
+\sub{The separating functional in 125 variables}
+Let the axes have size \(n=5\). There are three ways to pair four positions, \(12|34\), \(13|24\)
+and \(14|23\). For four coordinates of \(X\) choose for each axis a pairing whose partners have
+equal index on that axis. Let \(\Lambda\) of the product of these coordinates be the sum of
+\(w(\pi_1,\pi_2,\pi_3)\) over all choices, where \(w=-9\) if the three pairings are distinct
+and \(w=5\) otherwise. This does not depend on the order of the factors. Regard \(\Lambda\) as a
+bilinear form on pairs of coordinates. On one axis the three pairings act on
+\(5\times5\) matrices as \(\tr(M)I\), \(M\) and \(M^{\mathsf T}\). On scalar, traceless
+symmetric and antisymmetric matrices, with projections \(I_0,S,K\), their eigenvalues are
+\((5,1,1)\), \((0,1,1)\) and \((0,1,-1)\). Multiplying out gives, on symmetric pairs,
+\begin{equation}
+   \Lambda=1295\,I_0^{\otimes3}+210\sum I_0\otimes I_0\otimes S
+      +140\sum I_0\otimes K\otimes K+40\,S^{\otimes3},
+\end{equation}
+where the sums run over the distinct permutations. All coefficients are positive, hence
+\(\Lambda(\varphi^2)\ge0\) for every quadratic form \(\varphi\). Counting free indices gives
+\[
+\begin{aligned}
+ \Lambda(q)&=5(n^2+2n)^3-84n^4=161875,\\
+ \Lambda(P_i)&=5(n^2+2n)^3-28(n^5+n^4+n^3)=105875,\\
+ \Lambda(T)&=5(n^2+2n)^3-14(n^6+3n^4+2n^3)=-34125 .
+\end{aligned}
+\]
+Hence \(\Lambda(F)=-86625<0\). As in Section~4, this excludes sums of squares of arbitrary
+polynomials, and \(F\) is not a sum of squares in 125 variables.
+
+\sub{The integer certificate in 112 variables}
+The restriction of \(F\) to \(\mathcal K\) is convex, because \(F\) is convex. To show that it is not
+a sum of squares we use a second functional \(L\), now on quartic forms on \(\mathcal K\). The file
+\term{data/convex112\_dual.json} lists its integer values on products of four coordinates. There
+are 12{,}842 nonzero values, and \(L\) is zero on all other products.
+
+Let \(\mathcal L\) be the symmetric matrix with entries \(L(uv)\), where \(u\) and \(v\) run
+through the 6{,}328 products of two coordinates. For a quadratic form \(\varphi=\sum c_uu\) we have
+\(L(\varphi^2)=c^{\mathsf T}\mathcal Lc\). An entry can be nonzero only if every index occurs an even number of
+times on each axis. The matrix therefore splits into 1{,}287 blocks according to the parities of
+the indices. Only 32 different matrices occur among the blocks, and the largest has order 112.
+Fraction-free integer elimination gives positive pivots in every block, so \(\mathcal L\) is
+positive definite and \(L(\varphi^2)>0\) for \(\varphi\ne0\). The values on the five contractions are
+\begin{equation}
+\begin{gathered}
+ L(q)=190605272,\qquad L(T)=-28024880,\\
+ L(P_1)=129608744,\qquad L(P_2)=121960000,\qquad L(P_3)=121263376 .
+\end{gathered}
+\end{equation}
+Therefore
+\[
+     L(F)=9L(q)-4\big(L(P_1)+L(P_2)+L(P_3)\big)+8L(T)=-80072<0 ,
+\]
+and \(F\) is not a sum of squares on \(\mathcal K\). As in Section~4, this excludes sums of squares
+of arbitrary polynomials. This proves Theorem~3. \qed
+
+Moreover \(L(3000F+q)=-49610728<0\), so the convex form \(F+q/3000\) is not a sum of squares on
+\(\mathcal K\) either.
+
+\head{7}{Fourth-order tensors}
+\sub{The contractions}
+Let \(X\) be a real \(3\times3\times3\times3\) tensor with indices \(0,1,2\) on every axis. Four
+positions have the three pairings \(12|34\), \(13|24\) and \(14|23\), which we number as the
+colours \(0,1,2\). Choose a colour \(c_a\) for each axis \(a\) and put
+\begin{equation}
+   N_c(X)=\sum X_{i^1}X_{i^2}X_{i^3}X_{i^4},
+\end{equation}
+where the sum runs over all \(i^1,\dots,i^4\in\{0,1,2\}^4\) with \(i^p_a=i^r_a\) whenever the
+colour \(c_a\) pairs the positions \(p\) and \(r\). A permutation of the positions permutes the
+colours, so \(N_c\) depends only on which axes have the same colour. This leaves 14
+contractions. In \(q=\|X\|^4\) all axes have the same colour. In \(P_i\) the axis \(i\) has one
+colour and the other three axes have another. In \(P_{ij}=P_{kl}\) the axes \(i,j\) share a colour
+and the axes \(k,l\) share another. In \(T_{ij}\) the axes \(i,j\) share a colour and the other two
+axes have the two remaining colours. Thus \(P_i\) and \(P_{ij}\) are the squared norms of the Gram
+matrices of the unfoldings along one axis and along two axes. The sums in (1.2) run over the four
+\(P_i\), over \(P_{12},P_{13},P_{14}\), and over the six \(T_{ij}\).
+
+\sub{Contractions of eight points}
+Let \(x,v\) be two tensors. Take eight points \(0,\dots,7\), and put a copy of \(x\) on each of the
+points \(0,1,4,5\) and a copy of \(v\) on each of the points \(2,3,6,7\). For a quadruple
+\(t=(t_1,\dots,t_4)\) of perfect matchings of the points let \(J_t(x,v)\) be the sum of the products
+of the eight entries over all choices of indices for which points paired by \(t_a\) have equal
+indices on axis \(a\). Then
+\begin{equation}
+   |J_t(x,v)|\le\|x\|^4\|v\|^4 .
+\end{equation}
+To see this, multiply the eight tensors one after the other and contract as early as possible. No
+point is paired with itself, so every step contracts two different tensors, and by the
+Cauchy--Schwarz inequality the norm of the result is at most the product of the two norms.
+
+For a quartic form \(f=\sum_cw_cN_c\), summed over the 14 contractions, let \(D^2f(x)[v,v]\) be the
+second derivative of \(s\mapsto f(x+sv)\) at \(s=0\). The six ways to put \(v\) on two of the four
+positions form three pairs with equal values. After multiplication with \(\|x\|^2\|v\|^2\) we get
+\begin{equation}
+   \|x\|^2\|v\|^2\,D^2f(x)[v,v]=4\sum_cw_c\sum_{k=0}^2J_{t(c,k)}(x,v).
+\end{equation}
+Here \(t(c,k)_a\) consists of the pairs \(15|37\) together with \(04|26\) if \(c_a=k\), and with
+\(02|46\) and \(06|24\) for the smaller and the larger of the two other colours.
+
+\sub{Positive semidefinite operators}
+For a matching \(\pi\) let \(D_\pi\) be the matrix of order 81 whose rows are indexed by the four
+indices at the points \(0,1,2,3\) and whose columns are indexed by those at the points \(4,5,6,7\),
+all on one axis. Its entry is 1 if indices paired by \(\pi\) are equal, and 0 otherwise. The
+certificate uses 91 of the 105 perfect matchings, \(\pi_1,\dots,\pi_{91}\), and integer matrices
+\(c_\nu[k]\) of order \(m_\nu=1,3,6,6,3\) for \(\nu=0,\dots,4\). Put
+\(G_\nu=\sum_kc_\nu[k]\otimes D_{\pi_k}\). Integer elimination shows that the five matrices \(G_\nu\)
+are positive semidefinite of rank \(9,7,5,3,1\). These numbers are the dimensions of the
+irreducible parts of \((\RR^3)^{\otimes4}\) under the orthogonal group, and the \(m_\nu\) are their
+multiplicities.
+
+For \(\lambda=(\lambda_1,\dots,\lambda_4)\) the operator
+\(G_{\lambda_1}\otimes\cdots\otimes G_{\lambda_4}\), with one factor for each axis, is positive
+semidefinite. Evaluating it at \(x\otimes x\otimes v\otimes v\) gives a positive semidefinite matrix
+\(M_\lambda(x,v)\) of order \(m_{\lambda_1}m_{\lambda_2}m_{\lambda_3}m_{\lambda_4}\) with the entries
+\[
+   M_\lambda(x,v)_{\alpha\beta}=\sum_{u_1,\dots,u_4}\Big(\prod_{a=1}^4
+     c_{\lambda_a}[u_a]_{\alpha_a\beta_a}\Big)\,J_{(\pi_{u_1},\dots,\pi_{u_4})}(x,v),
+\]
+where \(u_1,\dots,u_4\) run from 1 to 91. The certificate lists 283 triples \((\lambda_j,W_j,N_j)\) of a type \(\lambda_j\), an integer matrix
+\(W_j\) and a symmetric positive definite integer matrix \(N_j\). The orders of the \(N_j\) add up to
+3{,}788. With \((d_0,\dots,d_4)=(1260,210,30,6,1)\) it follows that
+\begin{equation}
+   S(x,v)=\sum_{j=1}^{283}\Big(\prod_{a=1}^4\frac{1260}{d_{\lambda_{j,a}}}\Big)
+     \tr\big(M_{\lambda_j}(x,v)\,W_jN_jW_j^{\mathsf T}\big)\ge0 .
+\end{equation}
+
+\sub{Determinant relations}
+Divide the points into \((a_1,\dots,a_4)\) and \((b_1,\dots,b_4)\), and let \(t_2,t_3,t_4\) be matchings
+for the last three axes. Then
+\begin{equation}
+   \sum_{g}\operatorname{sgn}(g)\,J_{(a_1b_{g(1)}|a_2b_{g(2)}|a_3b_{g(3)}|a_4b_{g(4)},\;t_2,\,t_3,\,t_4)}(x,v)=0,
+\end{equation}
+where \(g\) runs over the permutations of \(\{1,2,3,4\}\). Indeed, for fixed indices the sum over
+\(g\) is the determinant of the \(4\times4\) matrix with the entry 1 if the first indices at
+\(a_p\) and \(b_r\) agree and 0 otherwise. This matrix is a product of a \(4\times3\) and a
+\(3\times4\) matrix. A relation of this kind needs eight points and an axis of length three.
+
+\sub{The comparison}
+Let the bar denote the average over the 48 operations generated by the permutations of the axes and
+the exchange of \(x\) and \(v\). The left side of (7.3) is invariant under them, because
+\(D^2f(x)[v,v]=D^2f(v)[x,x]\) for quartic forms. The average of \(J_t\) depends only on the class of
+\(t\) under these operations and the permutations of the points that carry the same tensor.
+There are 6{,}011 classes. The certificate gives 2{,}595 relations (7.5) with integer multipliers
+\(z_r\). Let \(R_r\) be the left side of (7.5) for the relation \(r\). With \(K=2^s\cdot1260^4\), comparing
+the coefficients of all classes defines integers \(e_o\) such that
+\begin{equation}
+  K\Big(\|x\|^2\|v\|^2D^2f(x)[v,v]-\|x\|^4\|v\|^4\Big)
+     =\overline S+\sum_rz_r\overline{R_r}+\sum_oe_o\overline{J_o},
+\end{equation}
+where \(o\) runs over the classes. By (7.2), (7.4) and (7.5) we get
+\begin{equation}
+  D^2f(x)[v,v]\ge1-\varepsilon,\qquad \varepsilon=\frac1K\sum_o|e_o|,
+\end{equation}
+for all unit tensors \(x,v\). The two certificates have the following exact residuals.
+\begin{center}
+\small\begin{tabular}{@{}lllcl@{}}
+\toprule
+\textbf{File}&\textbf{Form}&\(f\)&\(s\)&\textbf{Residual} \(\varepsilon\)\\
+\midrule
+\term{data/cert81.json}&\(f_{81}\)&\((45,28,-52,4)\)&36&\rule{0pt}{17pt}%
+ \(\dfrac{140791290112988063}{1353169046203269120000}<\dfrac1{9611}\)\\[13pt]
+\term{data/cert79.json}&\(4f_{79}\)&\((6076,3952,-7284,552)\)&32&
+ \(\dfrac{90137558147571883}{2706338092406538240000}<\dfrac1{30024}\)\\[9pt]
+\bottomrule
+\end{tabular}
+\end{center}
+Hence \(D^2f_{81}(x)[v,v]>1-\frac1{9611}>0\) and \(D^2f_{79}(x)[v,v]>\frac14\big(1-\frac1{30024}\big)>0\)
+for unit tensors. Both forms are convex on the 81-dimensional space, and therefore on every
+subspace. The file \term{data/README.md} describes all arrays of the certificates, the numbering
+of the matchings, the three divisions of the points used in (7.5) and the signs, so that the
+certificates can be checked without the programs of the archive.
+
+\sub{The form \(f_{81}\) is not a sum of squares}
+Identify the colours \(0,1,2\) with the three nonzero elements of the field \(\mathbb F_4\). Let
+\(w(c)=4\) if \(c_1+c_2+c_3+c_4=0\) in \(\mathbb F_4\), and \(w(c)=-1\) otherwise. For four coordinates
+of \(X\) let \(\Lambda_{81}\) of their product be the sum of \(w(c)\) over all colours \(c\) for which
+positions paired by \(c_a\) have equal indices on axis \(a\), for every axis \(a\). The
+functional \(\Lambda\) of Section~6 has the same shape. There the weight is \(-9\) if
+\(c_1+c_2+c_3=0\) and \(5\) otherwise. As in Section~6 we regard \(\Lambda_{81}\) as a bilinear form on
+pairs of coordinates. On one axis the three pairings have the eigenvalues \((3,1,1)\), \((0,1,1)\) and
+\((0,1,-1)\) on scalar, traceless symmetric and antisymmetric \(3\times3\) matrices. Multiplying out
+gives, on symmetric pairs,
+\begin{equation}
+\begin{aligned}
+   \Lambda_{81}={}&360\,I_0^{\otimes4}+60\sum I_0^{\otimes3}\otimes S+30\sum I_0^{\otimes2}\otimes S^{\otimes2}
+      +24\,S^{\otimes4}\\
+      &+90\sum I_0^{\otimes2}\otimes K^{\otimes2}+40\,K^{\otimes4},
+\end{aligned}
+\end{equation}
+where the sums run over the distinct permutations. All coefficients are positive, hence
+\(\Lambda_{81}(\varphi^2)\ge0\) for every quadratic form \(\varphi\). The rank of \(\Lambda_{81}\) on the
+3{,}321 products of two coordinates is \(1+20+150+625+54+81=931\). Counting free indices gives
+\[
+   \Lambda_{81}(q)=29160,\quad \Lambda_{81}(P_i)=17820,\quad \Lambda_{81}(P_{ij})=22680,\quad
+   \Lambda_{81}(T_{ij})=8100,
+\]
+and therefore
+\[
+   \Lambda_{81}(f_{81})=45\cdot29160+28\cdot4\cdot17820-52\cdot3\cdot22680+4\cdot6\cdot8100=-35640<0 .
+\]
+As in Section~4, this excludes sums of squares of arbitrary polynomials. The file
+\term{data/convex81\_dual.json} lists the 10{,}611 nonzero values of \(\Lambda_{81}\).
+
+\sub{The integer certificate in 79 variables}
+Let \(\mathcal K'\) be the space of tensors with \(X_{0000}=X_{0011}=0\). The file
+\term{data/convex79\_dual.json} lists the 9{,}747 nonzero integer values of a functional
+\(L_{79}\) on products of four of the 79 coordinates. As in Section~6, the matrix with the entries
+\(L_{79}(uv)\), where \(u\) and \(v\) run through the 3{,}160 products of two coordinates, splits into
+blocks according to the parities of the indices. Fraction-free integer elimination gives positive
+pivots in all 256 blocks, so \(L_{79}(\varphi^2)>0\) for \(\varphi\ne0\). The values on the contractions are
+\[
+\begin{aligned}
+   L_{79}(q)&=1125899906842661,&\qquad L_{79}\big(\textstyle\sum P_i\big)&=2729687190866280,\\
+   L_{79}\big(\textstyle\sum P_{ij}\big)&=2564238294369635,&
+   L_{79}\big(\textstyle\sum T_{ij}\big)&=1891701880190040,
+\end{aligned}
+\]
+and they give \(L_{79}(f_{79})=-1250171510993116<0\). So \(f_{79}\) is not a sum of squares on
+\(\mathcal K'\). As in Section~4, this excludes sums of squares of arbitrary polynomials. This proves
+Theorem~4. \qed
+
+\begin{samepage}
+\sub{Axes of length four}
+Relation (7.5) uses that the axes have length three, and this cannot be dropped. Define \(f_{81}\) by
+the same formula on \(4\times2\times3\times2\) tensors, which have 48 variables, and let \(X\) and \(Y\)
+have the following nonzero entries.
+\begin{center}
+\small\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}l*{12}{r}@{}}
+\toprule
+\(X\)&\(0001\)&\(0010\)&\(0121\)&\(1020\)&\(1100\)&\(1111\)&\(2021\)&\(2101\)&\(2110\)&\(3000\)&\(3011\)&\(3120\)\\
+ &\(-3\)&\(-2\)&\(2\)&\(2\)&\(3\)&\(-2\)&\(2\)&\(3\)&\(2\)&\(3\)&\(-2\)&\(-2\)\\
+\midrule
+\(Y\)&\(0020\)&\(0100\)&\(0111\)&\(1001\)&\(1010\)&\(1121\)&\(2000\)&\(2011\)&\(2120\)&\(3021\)&\(3101\)&\(3110\)\\
+ &\(-2\)&\(-3\)&\(2\)&\(3\)&\(2\)&\(-2\)&\(-3\)&\(2\)&\(2\)&\(-2\)&\(-3\)&\(-2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Then \(D^2f_{81}(X)[Y,Y]=-12096\), so this form is not convex.\par
+\end{samepage}
+
+\head{8}{The Lean formalization}
+The archive contains Lean proofs of Theorem~1, of the convexity of \(F\), and of the statement of
+Theorem~3 in 112 variables. All files use Lean 4.35.0 and Mathlib v4.35.0.
+
+\sub{136 variables}
+The module \term{ConvexNonSOS136/Main.lean} formalizes Theorem~1 and the parts of
+Sections~2 to 4 that it needs, for \(m=8\). It has 807 lines and 92 theorems and
+lemmas in the namespace \term{ConvexNonSOS136}.
+Quaternions, matrices, multivariate polynomials, \term{ConvexOn} and \term{IsSumSq}
+are the Mathlib definitions. The main theorem holds for every linear equivalence
+\(T\colon\RR^{136}\to\Se\), hence for every choice of coordinates.
+\par
+\begin{samepage}
+{\small
+\begin{verbatim}
+theorem witness (T : V ≃ₗ[ℝ] S) :
+    (quartic T).IsHomogeneous 4 ∧ (quartic T).totalDegree = 4 ∧
+    (∀ x, eval x (quartic T) = 3 * (∑ i, ∑ j, ‖mat T x i j‖^2)^2 -
+      2*tr ((star (mat T x) * mat T x)^2)) ∧
+    ConvexOn ℝ Set.univ (fun x => eval x (quartic T)) ∧
+    ¬ IsSumSq (quartic T) ∧
+    ¬ (∃ (n : ℕ) (q : Fin n → Poly),
+        ∀ x, eval x (quartic T) = ∑ i, (eval x (q i))^2)
+\end{verbatim}
+}
+\end{samepage}
+Here \term{V} is \(\RR^{136}\), \term{S} is \(\Se\), \term{Poly} is the polynomial ring
+in 136 variables over \(\RR\), \term{mat T x} is the matrix \(T(x)\), and \term{tr} is
+\(\re\tr\).
+\begin{center}
+\small\begin{tabular}{@{}lp{0.70\linewidth}@{}}
+\toprule
+\textbf{Lean declaration} & \textbf{Mathematical content}\\
+\midrule
+\term{witness}& Theorem~1 in every linear coordinate system\\
+\term{formula}& The formula for \(f\) in Theorem~1, in every linear coordinate system\\
+\term{example\_136}& A quartic form in 136 variables that is convex and not a sum of squares\\
+\term{convex\_nonSOS\_136}& Theorem~1 with squares of quadratic forms stated separately\\
+\term{dim}& \(\dim_\RR\Se=136\)\\
+\term{cas}, \term{casH}& The two contractions (4.1)\\
+\term{jensen}& Jensen's inequality from (3.2)\\
+\term{kernelPSD}, \term{positive}& Proposition~8\\
+\term{Lneg}& \(L(f)=-272\)\\
+\term{recover}, \term{not\_sum\_sq}& Reduction from arbitrary polynomials to quadratic forms\\
+\bottomrule
+\end{tabular}
+\end{center}
+The module prints the axioms of \term{witness}, \term{formula},
+\term{convex\_nonSOS\_136} and \term{example\_136}. Each list consists of
+\term{propext}, \term{Classical.choice} and \term{Quot.sound}. The program
+\term{leanchecker} replays the module in the Lean kernel. The separate checker nanoda
+accepts the exported proof with 25{,}226 declarations and no errors.
+
+\sub{Convexity of the third-order form}
+The module \term{CubeConvex.lean} proves the convexity statement of Theorem~3 in every finite size.
+It has 1{,}064 lines and 167 theorems and lemmas in the namespace \term{CubeConvex}.
+\par
+{\small
+\begin{verbatim}
+theorem convex_F : ConvexOn ℝ Set.univ (F : (ι → κ → μ → ℝ) → ℝ)
+
+theorem convex_restrict (φ : E →ₗ[ℝ] (ι → κ → μ → ℝ)) :
+    ConvexOn ℝ Set.univ (fun e => F (φ e))
+\end{verbatim}
+}
+Here \term{ι}, \term{κ} and \term{μ} are arbitrary finite types and \term{E} is any real vector
+space. The second theorem gives the convexity of the form in 112 variables, with the inclusion of
+\(\mathcal K\) as the linear map.
+\begin{center}
+\small\begin{tabular}{@{}lp{0.62\linewidth}@{}}
+\toprule
+\textbf{Lean declaration} & \textbf{Mathematical content}\\
+\midrule
+\term{F\_formula}& \(F\) as an explicit sum over the entries, as in (1.1)\\
+\term{sextic}& \(s\,(3s^2-2Q)\ge0\), from the squares in (6.3)\\
+\term{key}& Inequality (6.2)\\
+\term{R\_second}& \(Q(U+V)+Q(U-V)-2Q(U)-2Q(V)\ge0\)\\
+\term{convex\_F}& Convexity of \(F\) in every finite size\\
+\term{convex\_125}& Convexity on \(5\times5\times5\) tensors\\
+\term{convex\_restrict}& Convexity of \(F\) composed with any linear map\\
+\bottomrule
+\end{tabular}
+\end{center}
+The module prints the axioms of these seven declarations. Each list consists of the same three
+axioms. The programs \term{leanchecker} and nanoda accept this module as well, the latter with
+14{,}984 declarations.
+
+\begin{samepage}
+\sub{112 variables}
+The six files in the folder \term{ConvexNonSOS112} prove that the restriction of \(F\) to
+\(\mathcal K\) is convex and is not a sum of squares of real polynomials. They contain 105 theorems and
+lemmas in the namespaces \term{ConvexNonSOS112} and \term{CubeSquares}, and they import
+\term{CubeConvex.lean} for the convexity. The form is the polynomial \term{poly112} in 112 variables.
+\par
+{\small
+\begin{verbatim}
+theorem convex_nonSOS_112 :
+    poly112.IsHomogeneous 4 ∧ poly112.totalDegree = 4 ∧
+    (∀ x, eval x poly112 = F112 x) ∧
+    ConvexOn ℝ Set.univ (fun x => eval x poly112) ∧
+    ∀ (ι : Type*) [Fintype ι] (p : ι → MvPolynomial (Fin 112) ℝ),
+      (∀ x, eval x poly112 = ∑ i, (eval x (p i)) ^ 2) → False
+\end{verbatim}
+}
+\begin{center}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.60\linewidth}@{}}
+\toprule
+\textbf{Lean declaration} & \textbf{Mathematical content}\\
+\midrule
+\term{convex\_nonSOS\_112}, \term{not\_isSumSq112}& The theorem in 112 variables, with finite sums of squares and with \term{IsSumSq}\\
+\term{convex\_nonSOS\_ge}& Such a form exists in every number of variables \(n\ge112\)\\
+\term{formula112}& The form as an explicit sum over the entries, as in (1.1)\\
+\term{cells\_partition}, \term{emb\_cell}, \term{emb\_deleted}& The 112 variables are the entries of \(\mathcal K\), and the other 13 entries are zero\\
+\term{lower112}& \(F(X)\ge3\|X\|^4\) on \(\mathcal K\)\\
+\term{Lf\_sq\_nonneg}, \term{dual\_value}& \(L'(\varphi^2)\ge0\) for quadratic forms \(\varphi\), and \(L'(F)=24\cdot(-80072)\)\\
+\term{rows\_match}, \term{rows\_cells}& \(L'\) has the values \(24v\) on the 12{,}842 packed rows, which use exactly the 112 variables\\
+\term{multiplier112}& \(\big(\sum x_i^2\big)F\) is a sum of squares on \(\mathcal K\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{samepage}
+Here \(L'\) is a functional that is defined in Lean through fourth differences of real functions. The
+orthogonal symmetry of the four full slices reduces its positivity to three families of integer
+matrices, which are eliminated by evaluation in the kernel. The file \term{Rows.lean} contains a
+packed copy of the 12{,}842 rows of \term{data/convex112\_dual.json}, and \term{rows\_match} says
+that \(L'\) takes 24 times the listed value \(v\) on each listed product. That this copy agrees with the file, row by row and in the same order,
+is an integer check outside Lean, made by \term{verify.py}. The theorems in the table do not depend on it.
+
+All axioms printed by the six files belong to the three standard axioms. The programs
+\term{leanchecker} and nanoda accept them, the latter with 19{,}524 declarations. By restriction to
+\(\mathcal K\) the theorem also shows again that \(F\) is not a sum of squares in 125 variables. The
+form itself is not a sum of squares, but by \term{multiplier112} its product with \(\sum x_i^2\) is one.
+
+\head{9}{Reproduction}
+Run the following commands in a POSIX shell in the project directory. The first command downloads the
+compiled Mathlib libraries.
+\par
+\begin{samepage}
+{\small
+\begin{verbatim}
+lake exe cache get
+lake build ConvexNonSOS136.Main CubeConvex ConvexNonSOS112
+for f in ConvexNonSOS136/Main.lean CubeConvex.lean ConvexNonSOS112/*.lean; do
+  lake env lean -j1 -DwarningAsError=true $f || exit 1
+done
+lake env leanchecker -v ConvexNonSOS136.Main CubeConvex ConvexNonSOS112.Core \
+  ConvexNonSOS112.Blocks ConvexNonSOS112.Value ConvexNonSOS112.Main \
+  ConvexNonSOS112.Rows ConvexNonSOS112.Multiplier
+\end{verbatim}
+}
+\end{samepage}
+\term{lake build} prints warnings that suggest adding \term{module} to files that import Mathlib. They
+concern the Lean module system and do not affect the proofs. The commands with
+\term{-DwarningAsError=true} report no warnings.
+
+The Lean 4.35.0 toolchain includes \term{leanexport} and \term{nanoda\_bin} in its
+\term{bin} directory. For the independent check, export the listed declarations.
+\par
+\begin{samepage}
+{\footnotesize
+\begin{verbatim}
+lake env leanexport ConvexNonSOS136.Main -- ConvexNonSOS136.example_136 \
+  ConvexNonSOS136.convex_nonSOS_136 ConvexNonSOS136.witness \
+  ConvexNonSOS136.formula ConvexNonSOS136.Lneg ConvexNonSOS136.dim > proof.ndjson
+lake env leanexport CubeConvex -- CubeConvex.convex_F CubeConvex.convex_125 \
+  CubeConvex.convex_restrict CubeConvex.F_formula CubeConvex.sextic \
+  CubeConvex.key CubeConvex.R_second > cube.ndjson
+lake env leanexport ConvexNonSOS112.Main ConvexNonSOS112.Rows ConvexNonSOS112.Multiplier -- \
+  ConvexNonSOS112.convex_nonSOS_112 ConvexNonSOS112.convex_nonSOS_ge \
+  ConvexNonSOS112.not_isSumSq112 ConvexNonSOS112.lower112 ConvexNonSOS112.formula112 \
+  ConvexNonSOS112.dual_value ConvexNonSOS112.cells_partition ConvexNonSOS112.emb_cell \
+  ConvexNonSOS112.emb_deleted ConvexNonSOS112.rows_match ConvexNonSOS112.rows_cells \
+  ConvexNonSOS112.multiplier112 > c112.ndjson
+\end{verbatim}
+}
+\end{samepage}
+\begin{samepage}
+Save the following configuration as \term{nanoda.json}. It permits only the three axioms above and
+makes any other axiom a hard error.
+\par
+{\footnotesize
+\begin{verbatim}
+{
+  "export_file_path": "proof.ndjson",
+  "num_threads": 2,
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_to_stdout": true,
+  "print_axioms": true,
+  "print_success_message": true
+}
+\end{verbatim}
+}
+\end{samepage}
+Then run the checker, and run it again with \term{cube.ndjson} and with \term{c112.ndjson} as the export
+file.
+\par
+{\footnotesize
+\begin{verbatim}
+RUST_MIN_STACK=134217728 lake env nanoda_bin nanoda.json
+\end{verbatim}
+}
+
+The program \term{verify.py} runs all integer checks. It uses the Python standard library, and
+\term{verify\_fourth\_order.py} also uses NumPy for arrays of 64-bit integers. All arithmetic is on
+integers and fractions.
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item 136 variables. The program expands the polynomials and checks (5.1) for \(m\le7\), the
+pairing in the first row of the table of Section~5 for \(m\le8\), identity (5.3) for six sizes up to
+\(5\times6\), (5.6) for seven sizes up to \(5\times7\), and the two values at the end of Section~5.
+\item 125 variables. It computes the five values of \(\Lambda\) and the coefficients of (6.4), and it
+tests (6.1), (6.2) and the convexity identity on fixed integer tensors.
+\item 112 variables. It reads \term{data/convex112\_dual.json}, computes the five values in (6.5)
+separately and eliminates every block of the matrix.
+\item 112 variables in Lean. It compares the packed rows in \term{ConvexNonSOS112/Rows.lean} with
+\term{data/convex112\_dual.json}, row by row and in the same order.
+\item Identity (6.3). It compares the coefficients of all diagrams and evaluates both sides on fixed
+integer tensors.
+\item 81 variables. It compares \term{data/convex81\_dual.json} with the weight rule, computes the
+coefficients of (7.8) and the values on the 14 contractions, and eliminates the 256 blocks of the matrix
+of order 3{,}321, which has rank 931.
+\item 79 variables. It computes the values of \(L_{79}\) on the contractions and eliminates the 256
+blocks of the matrix of order 3{,}160.
+\item Convexity in 81 and 79 variables. For each certificate it eliminates the five operators and the 283
+matrices \(N_j\), computes all 6{,}011 coefficients in (7.6) and compares the residual with the exact
+fraction in Section~7.
+\item 48 variables. It evaluates the second derivative at the end of Section~7.
+\end{itemize}
+The option \term{-{}-force-fail} changes the data of each of these ten layers in memory, where the two
+certificates for convexity count separately. The program then has to report a failure in every layer
+and ends with exit code 1.
+
+\sub{AI-Assistance Disclosure}
+Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search,
+exact-integer verification, Lean 4 formalization, and drafting. I directed the research,
+set the verification standards, reviewed all results, and take full responsibility for
+the content.
+
+\sub{References}
+{\small\raggedright
+[1] A. A. Ahmadi and P. A. Parrilo. A complete characterization of the gap between
+convexity and SOS-convexity. \emph{SIAM J. Optim.} \textbf{23} (2013), 811--833.
+\href{https://doi.org/10.1137/110856010}{doi:10.1137/110856010}.\par
+[2] G. Blekherman. Convex forms that are not sums of squares.
+\href{https://arxiv.org/abs/0910.0656}{arXiv:0910.0656}, 2009.\par
+[3] B. El Khadir. On sum of squares representation of convex forms and generalized
+Cauchy--Schwarz inequalities. \emph{SIAM J. Appl. Algebra Geom.} \textbf{4} (2020),
+377--400. \href{https://doi.org/10.1137/19M1287584}{doi:10.1137/19M1287584}.\par
+[4] K. Kim. Sums of squares for convex quinary quartics and ternary octics. KΛRMA
+Research, 2026. \href{https://doi.org/10.5281/zenodo.25673474}{doi:10.5281/zenodo.25673474}.\par
+[5] Y. Mao and J. Wang. Every convex ternary sextic is a sum of squares.
+\href{https://arxiv.org/abs/2612.18636}{arXiv:2612.18636}, 2026.\par
+[6] J. Saunderson. A convex form that is not a sum of squares. \emph{Math. Oper. Res.}
+\textbf{48} (2023), 569--582.
+\href{https://doi.org/10.1287/moor.2022.1273}{doi:10.1287/moor.2022.1273},
+\href{https://arxiv.org/abs/2105.08432}{arXiv:2105.08432}.\par}
+\end{document}
