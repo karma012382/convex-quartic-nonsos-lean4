@@ -39,7 +39,7 @@
 \newcommand{\hrk}{\HH^{r\times k}}
 \newcommand{\qed}{\hfill\(\square\)}
 \makeatletter
-\def\ps@paper{\def\@oddhead{\small\sffamily\color{accent}CONVEX FORMS AND SUMS OF SQUARES\hfill v1.0.0}
+\def\ps@paper{\def\@oddhead{\small\sffamily\color{accent}CONVEX FORMS AND SUMS OF SQUARES\hfill v1.0.1}
 \def\@oddfoot{\small\sffamily\color{ink}Kangsu Kim\hfill Convex quartic forms in 136, 125, 112, 81, and 79 variables\qquad\textbf{\thepage}}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{paper}
@@ -77,7 +77,7 @@ and 79 variables are invariant quartic forms on real \(3\times3\times3\times3\) 
 to 79 coordinates in the second case.
 Lean 4 with Mathlib verifies in full the theorems in 136 and 112 variables and, for tensors
 of every size, the convexity of the third-order form \(F\) that gives the examples in 125
-and 112 variables. The archive contains no Lean proof of the other statements. A written
+and 112 variables. A written
 proof shows that \(F\) is not a sum of squares in 125 variables. In 81 and 79 variables,
 convexity and the failure to be a sum of squares rest on written arguments and exact integer
 certificates, which a program with integer arithmetic checks.
@@ -902,7 +902,7 @@ orthogonal symmetry of the four full slices reduces its positivity to three fami
 matrices, which are eliminated by evaluation in the kernel. The file \term{Rows.lean} contains a
 packed copy of the 12{,}842 rows of \term{data/convex112\_dual.json}, and \term{rows\_match} says
 that \(L'\) takes 24 times the listed value \(v\) on each listed product. That this copy agrees with the file, row by row and in the same order,
-is an integer check outside Lean, made by \term{verify.py}. The theorems in the table do not depend on it.
+is an integer check outside Lean, made by \term{verify.py}.
 
 All axioms printed by the six files belong to the three standard axioms. The programs
 \term{leanchecker} and nanoda accept them, the latter with 19{,}524 declarations. By restriction to
@@ -927,12 +927,11 @@ lake env leanchecker -v ConvexNonSOS136.Main CubeConvex ConvexNonSOS112.Core \
 \end{verbatim}
 }
 \end{samepage}
-\term{lake build} prints warnings that suggest adding \term{module} to files that import Mathlib. They
-concern the Lean module system and do not affect the proofs. The commands with
+\term{lake build} prints warnings that suggest adding \term{module} to files that import Mathlib. The commands with
 \term{-DwarningAsError=true} report no warnings.
 
 The Lean 4.35.0 toolchain includes \term{leanexport} and \term{nanoda\_bin} in its
-\term{bin} directory. For the independent check, export the listed declarations.
+\term{bin} directory. To replay the proof in nanoda, export the listed declarations.
 \par
 \begin{samepage}
 {\footnotesize

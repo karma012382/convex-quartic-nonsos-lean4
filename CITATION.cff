@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Please cite this software when using the forms, the certificates or the formal proofs."
 title: "Explicit convex quartic forms in 136, 125, 112, 81, and 79 variables that are not sums of squares, with Lean 4 proofs for 136 and 112 variables"
 type: software
-version: "1.0.0"
-date-released: "2026-12-29"
+version: "1.0.1"
+date-released: "2026-12-30"
 repository-code: "https://github.com/karma012382/convex-quartic-nonsos-lean4"
 license: MIT
 authors:

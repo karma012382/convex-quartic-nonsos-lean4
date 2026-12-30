@@ -5,7 +5,7 @@ We give explicit real quartic forms in 136, 125, 112, 81, and 79 variables that 
 Lean 4 with Mathlib verifies in full the theorems in 136 and 112 variables and, for tensors of every size, the convexity of the third-order form F that gives the examples in 125 and 112 variables. A written proof shows that F is not a sum of squares in 125 variables. In 81 and 79 variables, convexity and the failure to be a sum of squares rest on written arguments and exact integer certificates, which a program with integer arithmetic checks.
 
 Kangsu Kim · KΛRMA Research · ORCID 0009-0003-3133-8151 · KARMA082@proton.me  
-Version 1.0.0 · MIT
+Version 1.0.1 · MIT
 
 ## The five forms and how they are verified
 
@@ -103,7 +103,7 @@ lake env leanchecker -v ConvexNonSOS136.Main CubeConvex ConvexNonSOS112.Core \
 
 `lake build` prints warnings that suggest adding `module` to files that import Mathlib. The commands with `-DwarningAsError=true` report no warnings.
 
-The sources have zero `sorry` placeholders. Every axiom report they print contains only `propext`, `Classical.choice` and `Quot.sound`. For a check with an independent kernel, the Lean 4.35.0 toolchain includes `leanexport` and `nanoda_bin` in its `bin` directory. Export the listed declarations.
+The sources have zero `sorry` placeholders. Every axiom report they print contains only `propext`, `Classical.choice` and `Quot.sound`. To replay the proof in nanoda, the Lean 4.35.0 toolchain includes `leanexport` and `nanoda_bin` in its `bin` directory. Export the listed declarations.
 
 ```sh
 lake env leanexport ConvexNonSOS136.Main -- ConvexNonSOS136.example_136 \
