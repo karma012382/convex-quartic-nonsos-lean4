@@ -2,7 +2,7 @@
 
 We give explicit real quartic forms in 136, 125, 112, 81, and 79 variables that are convex and are not sums of squares (SOS) of polynomials. The smallest has 71.0% fewer variables than Saunderson's published example in 272 variables, which Mao and Wang (arXiv:2612.18636, Remark 6.2) cite as the smallest known explicit example. Let n₄ be the smallest number of variables in which such a form exists. Since every convex quartic form in at most five variables is a sum of squares, this gives 6 ≤ n₄ ≤ 79. The range 6 ≤ n ≤ 78 remains open.
 
-Lean 4 with Mathlib verifies in full the theorems in 136 and 112 variables and, for tensors of every size, the convexity of the third-order form F that gives the examples in 125 and 112 variables. The archive contains no Lean proof of the other statements. A written proof shows that F is not a sum of squares in 125 variables. In 81 and 79 variables, convexity and the failure to be a sum of squares rest on written arguments and exact integer certificates, which a program with integer arithmetic checks.
+Lean 4 with Mathlib verifies in full the theorems in 136 and 112 variables and, for tensors of every size, the convexity of the third-order form F that gives the examples in 125 and 112 variables. A written proof shows that F is not a sum of squares in 125 variables. In 81 and 79 variables, convexity and the failure to be a sum of squares rest on written arguments and exact integer certificates, which a program with integer arithmetic checks.
 
 Kangsu Kim · KΛRMA Research · ORCID 0009-0003-3133-8151 · KARMA082@proton.me  
 Version 1.0.0 · MIT
@@ -73,7 +73,7 @@ The six files in [ConvexNonSOS112](ConvexNonSOS112/Main.lean) concern the restri
 | `rows_match`, `rows_cells` | The functional used in Lean takes 24 times the listed value on each of the 12,842 packed rows in `Rows.lean`, and these rows use exactly the 112 variables |
 | `multiplier112` | (Σ xᵢ²)·F is a sum of squares, although F is not |
 
-That the packed rows in `ConvexNonSOS112/Rows.lean` agree with `data/convex112_dual.json`, row by row and in the same order, is an integer check outside Lean. `verify.py` makes it. The theorems do not depend on it.
+That the packed rows in `ConvexNonSOS112/Rows.lean` agree with `data/convex112_dual.json`, row by row and in the same order, is an integer check outside Lean. `verify.py` makes it.
 
 ## All sizes of the quaternionic family
 
@@ -101,7 +101,7 @@ lake env leanchecker -v ConvexNonSOS136.Main CubeConvex ConvexNonSOS112.Core \
   ConvexNonSOS112.Rows ConvexNonSOS112.Multiplier
 ```
 
-`lake build` prints warnings that suggest adding `module` to files that import Mathlib. They concern the Lean module system and do not affect the proofs. The commands with `-DwarningAsError=true` report no warnings.
+`lake build` prints warnings that suggest adding `module` to files that import Mathlib. The commands with `-DwarningAsError=true` report no warnings.
 
 The sources have zero `sorry` placeholders. Every axiom report they print contains only `propext`, `Classical.choice` and `Quot.sound`. For a check with an independent kernel, the Lean 4.35.0 toolchain includes `leanexport` and `nanoda_bin` in its `bin` directory. Export the listed declarations.
 
